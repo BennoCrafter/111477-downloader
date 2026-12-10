@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>111477 Downloader</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg style="display:none">
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></symbol>
+</svg>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1><a href="/"><svg><use href="#i-folder"/></svg>111477 Downloader</a></h1>
+      <span class="spacer"></span>
+      <span id="updated"></span>
+      <button id="update" type="button" title="Fetch this folder again"><svg><use href="#i-refresh"/></svg><span class="label">Update</span></button>
+      <button id="downloads" type="button"><svg><use href="#i-down"/></svg><span class="label">Downloads</span><span id="badge" class="badge"></span></button>
+      <button id="settings" type="button" title="Settings" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
+    </div>
+    <nav id="crumbs"></nav>
+    <div class="field">
+      <svg><use href="#i-search"/></svg>
+      <input id="q" type="search" placeholder="Search" title="/ to focus, Enter opens the first result" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" autofocus aria-label="Search">
+    </div>
+    <div id="status" role="status"></div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="loader" hidden>
+    <img id="gif" alt="" hidden>
+    <div id="popcorn" aria-hidden="true">🍿</div>
+    <div class="bar"><i id="loadbar"></i></div>
+    <div id="line"></div>
+  </div>
+  <ul id="list"></ul>
+  <div id="more"></div>
+</main>
+<aside id="drawer" aria-label="Downloads">
+  <div class="drawer-head">
+    <h2>Downloads</h2>
+    <button id="clear" type="button">Clear finished</button>
+    <button id="close" type="button" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  </div>
+  <div id="jobs"></div>
+</aside>
+<dialog id="settingsDialog">
+  <form method="dialog" id="settingsForm">
+    <h2>Settings</h2>
+    <fieldset>
+      <legend>Downloads</legend>
+      <label>Download folder on the server<input name="download_dir" required placeholder="~/Downloads"></label>
+      <div class="row">
+        <label>Files at once<input name="concurrency" type="number" min="1" max="8" required></label>
+        <label>Connections per file<input name="connections" type="number" min="1" max="16" required></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Cloudflare</legend>
+      <ol class="help">
+        <li>Start a download on the site.</li>
+        <li>In DevTools → Network, right-click that request → Copy → Copy as cURL.</li>
+        <li>Paste it below. A bare <code>cf_clearance</code> value works too.</li>
+      </ol>
+      <textarea name="cf_clearance" rows="7" autocomplete="off" spellcheck="false" aria-label="curl command or cf_clearance cookie"
+        placeholder="curl 'https://p.111477.xyz/bulk?u=…' \&#10;  -H 'user-agent: Mozilla/5.0 …' \&#10;  -b 'cf_clearance=…'"></textarea>
+      <dl id="cfSummary"></dl>
+    </fieldset>
+    <div id="settingsError" class="error" role="status"></div>
+    <div class="actions">
+      <button type="button" id="settingsCancel">Cancel</button>
+      <button class="primary" type="submit" id="settingsSave">Save</button>
+    </div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

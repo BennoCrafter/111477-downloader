@@ -1,0 +1,9 @@
+services:
+  downloader:
+    build: .
+    ports: ["8001:8001"]
+    user: "${UID:-1000}:${GID:-1000}"  # downloaded files belong to this host user
+    volumes:
+      - ./data:/data
+      - ./downloads:/downloads
+    restart: unless-stopped
